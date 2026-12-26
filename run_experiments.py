@@ -467,8 +467,8 @@ def main() -> None:
         "abandonment_sensitivity": sweep_abandon,
     }
 
-    out_path = Path("/home/antigravity/dispatch_experiment/results.json")
-    out_path.write_text(json.dumps(out_payload, indent=2))
+    out_path = Path(__file__).resolve().parent / "results.json"
+    out_path.write_text(json.dumps(out_payload, indent=2), encoding="utf-8")
     print(f"\nSaved full experimental results to {out_path}")
 
 
