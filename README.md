@@ -15,8 +15,14 @@ Reproducible simulation, structural estimation, and dispatch optimization suite 
    - [Step 3: Estimate & Build the Lyft Exogenous-Acceptance Benchmark](#step-3-estimate--build-the-lyft-exogenous-acceptance-benchmark)
    - [Step 4: Estimate & Build the Endogenous Rational-Screening Model](#step-4-estimate--build-the-endogenous-rational-screening-model)
    - [Step 5: Run Out-of-Sample Evaluation & Welfare Accounting](#step-5-run-out-of-sample-evaluation--welfare-accounting)
-5. [Reference Benchmark Results](#5-reference-benchmark-results)
-6. [Customizing Experiments & Adapting to Real Platform Data](#6-customizing-experiments--adapting-to-real-platform-data)
+5. [Benchmark Definitions: What Each of the 8 Policies Means](#5-benchmark-definitions-what-each-of-the-8-policies-means)
+   - [At-a-Glance Comparison Matrix](#at-a-glance-comparison-matrix)
+   - [Group 0: Baseline & Fixed-Dispatch Counterfactual (`0`, `0b`)](#group-0-baseline--fixed-dispatch-counterfactual-0-0b)
+   - [Group 1: Lyft-Style Exogenous-Acceptance Benchmarks (`1A`, `1B`, `1C`)](#group-1-lyft-style-exogenous-acceptance-benchmarks-1a-1b-1c)
+   - [Group 2: Endogenous Rational-Screening Policies (`2A`, `2B`, `2C`)](#group-2-endogenous-rational-screening-policies-2a-2b-2c)
+6. [Reference Benchmark Results & Figures](#6-reference-benchmark-results--figures)
+   - [How to Read the Generated Figures](#how-to-read-the-generated-figures)
+7. [Customizing Experiments & Adapting to Real Platform Data](#7-customizing-experiments--adapting-to-real-platform-data)
 
 ---
 
@@ -38,16 +44,18 @@ This repository implements a complete experimental pipeline showing two distinct
 | `simulator.py` | 2D spatial marketplace configuration (`MarketplaceConfig`), Common Random Numbers batch generator (`generate_batch`), rational Bayesian worker decision rule (`evaluate_driver_decision`), and observable historical/pilot log generator (`simulate_historical_logs`). |
 | `exogenous_benchmark.py` | Reduced-form logistic acceptance classifier (`ExogenousAcceptanceModel`) and cycle-based bipartite dispatcher (`LyftExogenousDispatcher`) supporting `static_pre_disclosure`, `retrained_heterogeneous`, and `retrained_homogeneous` modes. |
 | `endogenous_model.py` | Structural Maximum Likelihood estimator (`EndogenousScreeningModel.fit_mle`) and belief-consistent dispatcher (`EndogenousRationalDispatcher`) supporting `platform_profit`, `social_welfare`, and MILP-constrained `social_welfare_novice_protected` ($q_L \ge q - \widehat{x}$). |
-| `run_experiments.py` | End-to-end experiment runner: simulates training logs, fits both benchmarks, evaluates 8 policies across 500 out-of-sample batches (20,000 orders), runs rider-abandonment sensitivity sweeps, and writes `results.json`. |
+| `run_experiments.py` | End-to-end experiment runner: simulates training logs, fits both benchmarks, evaluates all 8 policies across 500 out-of-sample batches (20,000 orders), runs rider-abandonment sensitivity sweeps, writes `results.json`, and generates plots in `figures/`. |
+| `plot_results.py` | Reads `results.json` and exports three publication-style PNG figures into `figures/`. Can be run standalone to regenerate charts without re-running the simulation. |
 | `test_models.py` | Automated verification tests checking exact social-welfare accounting identities and batch-level MILP novice-protection constraints. |
 | `results.json` | Saved JSON output containing true vs. MLE-estimated structural parameters, 20,000-order evaluation metrics with standard errors, and abandonment sensitivity sweeps. |
-| `requirements.txt` | Python dependencies (`numpy`, `scipy`, `scikit-learn`). |
+| `figures/` | Generated PNG summary charts (`1_main_comparison.png`, `2_easy_order_allocation.png`, `3_abandonment_sensitivity.png`). |
+| `requirements.txt` | Python dependencies (`numpy`, `scipy`, `scikit-learn`, `matplotlib`). |
 
 ---
 
 ## 3. Quick Start (Installation & Reproduction)
 
-Requires **Python 3.10+**.
+Requires **Python 3.10+**. (On Windows, replace `python3` with `py` and `pip` with `py -m pip`.)
 
 ```bash
 # 1. Clone the repository
@@ -64,8 +72,11 @@ pip install -r requirements.txt
 # 4. Run verification tests (checks welfare accounting & MILP constraints)
 python3 test_models.py
 
-# 5. Reproduce the full 20,000-order experiment and regenerate results.json
+# 5. Reproduce the full 20,000-order experiment, results.json, and figures/
 python3 run_experiments.py
+
+# 6. (Optional) Regenerate only the figures from an existing results.json
+python3 plot_results.py
 ```
 
 ---
@@ -236,7 +247,95 @@ For every completed or failed order across both rounds, realized payoffs satisfy
 
 ---
 
-## 5. Reference Benchmark Results
+## 5. Benchmark Definitions: What Each of the 8 Policies Means
+
+The experiment evaluates **8 dispatch policies** on the exact same 20,000 out-of-sample trip requests (500 spatial batches with Common Random Numbers). They are organized into three groups:
+
+- **Group 0 (`0`, `0b`):** Structural reference points—pre-disclosure operations and a fixed-dispatch disclosure pilot.
+- **Group 1 (`1A`, `1B`, `1C`):** Industry-standard **Lyft-style exogenous-acceptance** dispatchers, where acceptance is predicted by a reduced-form logistic model that treats Round-2 acceptance as conditionally independent of Round-1 refusal.
+- **Group 2 (`2A`, `2B`, `2C`):** **Endogenous rational-screening** dispatchers powered by structural MLE (`EndogenousScreeningModel`) and Bayesian belief updating across rounds.
+
+### At-a-Glance Comparison Matrix
+
+| Figure Label | JSON Key | Disclosure ($V_E$)? | Acceptance Model | Uses Driver-Tier Heterogeneity? | Bayesian Adverse Selection (R2)? | Dispatch Objective | Novice Fairness Guardrail? |
+| :--- | :--- | :---: | :--- | :---: | :---: | :--- | :---: |
+| **0. Pre-Disclosure (N)** | `0_nondisclosure_baseline` | No | None (nearest-neighbor) | No | No (fixed R2 bonus) | Min pickup routing cost | — ($x = 0$) |
+| **0b. Disclosure Fixed (x=0)** | `0b_disclosure_fixed_dispatch` | Yes | Structural (R2 only) | No (R1 frozen) | Yes (R2 bonus) | Min pickup routing cost | — ($x = 0$) |
+| **1A. Lyft Exo. (Static Pre)** | `1a_lyft_exogenous_static` | Yes | Logistic (pre-disclosure logs) | Yes (pre-disclosure) | No | Platform profit | No |
+| **1B. Lyft Exo. (Retrained Het.)** | `1b_lyft_exogenous_retrained_het` | Yes | Logistic (post-disclosure R1 logs) | Yes ($H$ vs. $L$) | No | Platform profit | No |
+| **1C. Lyft Exo. (Retrained Hom.)** | `1c_lyft_exogenous_retrained_hom` | Yes | Logistic (post-disclosure R1 logs) | No (pooled) | No | Platform profit | No |
+| **2A. Endogenous (Profit Opt.)** | `2a_endogenous_rational_profit` | Yes | Structural MLE (R1 + R2) | Yes ($\hat{\alpha}_H, \hat{\alpha}_L$) | Yes | Platform profit | No |
+| **2B. Endogenous (Welfare Opt.)** | `2b_endogenous_rational_welfare` | Yes | Structural MLE (R1 + R2) | Yes ($\hat{\alpha}_H, \hat{\alpha}_L$) | Yes | Total social welfare | No |
+| **2C. Endogenous + Guardrail** | `2c_endogenous_novice_protected` | Yes | Structural MLE (R1 + R2) | Yes ($\hat{\alpha}_H, \hat{\alpha}_L$) | Yes | Total social welfare | **Yes** ($q_L \ge q - \widehat{x}$) |
+
+---
+
+### Group 0: Baseline & Fixed-Dispatch Counterfactual (`0`, `0b`)
+
+#### `0. Pre-Disclosure (N)` (`0_nondisclosure_baseline`)
+- **Information regime:** **Nondisclosure ($N$).** The offer card hides the task-complexity instruction $V_E \in \{G, B\}$. Because prior expected exception cost is below the base payout ($m = 5.0 < b = 6.0$), every available driver accepts in Round 1; rejections occur only from exogenous unavailability ($\varepsilon = 4\%$).
+- **Dispatch & Round-2 pricing:** Type-neutral spatial nearest-neighbor matching (`linear_sum_assignment` minimizing pickup routing cost), with a fixed Round-2 re-offer bonus (`0.0` for easy orders, `2.5` for review orders).
+- **Economic role:** Establishes the **pre-disclosure welfare benchmark** against which disclosure policies are judged. In particular, novice net surplus here (**USD 3.020/driver**) is the red/gray dashed reference line in the figures—any policy below it causes a **novice welfare reversal** ($\Delta W_L < 0$).
+- **Headline result:** 98.12% completion, USD 10.282/order total welfare, USD 2.434/order profit, easy-order shares $q_H = 0.390$, $q_L = 0.399$ (symmetric around $q = 0.40$).
+
+#### `0b. Disclosure Fixed (x=0)` (`0b_disclosure_fixed_dispatch`)
+- **Information regime:** **Full Disclosure ($F$).** The offer card displays $V_E \in \{G, B\}$, so drivers who recognize high latent risk ($V_R = r_h$) rationally decline review orders ($B$) at base pay.
+- **Dispatch & Round-2 pricing:** Round-1 assignment is **frozen** to type-neutral spatial matching ($x = 0$, no easy-order reallocation toward experts). Round-2 re-offer bonuses use the belief-consistent endogenous welfare pricer so that the comparison isolates the pure Round-1 dispatch-reassignment effect.
+- **Economic role:** Mimics a **short-run UI A/B test** that turns on upfront disclosure without retraining the dispatch algorithm. Demonstrates the paper's key partial-equilibrium result: when dispatch is held fixed, **both** driver groups strictly gain from disclosure ($g_H > g_L > 0$: experts rise from USD 3.055 to USD 3.840; novices rise from USD 3.020 to USD 3.519).
+- **Headline result:** 95.04% completion, USD 9.470/order total welfare, USD 1.348/order profit, $q_H = 0.390$, $q_L = 0.399$.
+
+---
+
+### Group 1: Lyft-Style Exogenous-Acceptance Benchmarks (`1A`, `1B`, `1C`)
+
+These three policies represent standard industry dispatchers ([Azagirre et al., 2024](https://arxiv.org/abs/2310.13810); [Ekbatani et al., 2026](https://arxiv.org/abs/2603.21531)) that plug a reduced-form acceptance classifier $\hat{p}^{\text{exo}}_{r,d}(s)$ into a maximum-weight bipartite matching solver and treat Round-2 acceptance as conditionally independent of Round-1 refusal.
+
+#### `1A. Lyft Exo. (Static Pre)` (`1a_lyft_exogenous_static`)
+- **Information regime & training data:** Disclosure is turned on, but the acceptance classifier is trained **only on pre-disclosure logs** (`logs["pre_disclosure"]`) using driver tier, bonus, and routing cost (without $V_E$).
+- **Dispatch & Round-2 pricing:** Assumes worker acceptance behavior is invariant to the UI change (still ~96% at zero bonus). Consequently, it does not sort orders in Round 1 and sets **zero Round-2 bonuses**, expecting re-offered trips to be accepted automatically.
+- **Economic role:** Illustrates the **Lucas critique / stale-model failure** when a platform launches upfront transparency without updating its dispatch or surge models.
+- **Headline result:** Severe collapse—completion drops to **76.56%**, Round-2 recovery is only **9.8%**, total welfare falls to USD 7.439/order, and profit drops to USD 0.269/order.
+
+#### `1B. Lyft Exo. (Retrained Het.)` (`1b_lyft_exogenous_retrained_het`)
+- **Information regime & training data:** Disclosure is on, and the logistic acceptance model is **retrained on post-disclosure Round-1 logs** with driver-tier interactions (`is_expert`, `is_easy`, `is_expert * is_easy`, `bonus`, `routing_cost`).
+- **Dispatch & Round-2 pricing:**
+  - *Round 1:* Sees that experts reject review orders ($B$) at a higher rate than novices ($d_H > d_L$), so the bipartite optimizer systematically routes **easy orders ($G$) to experts** ($q_H = 0.616$) and **review orders ($B$) to novices** ($q_L = 0.173$).
+  - *Round 2:* Uses the unconditional Round-1 acceptance curve to price Round-2 bonuses (averaging USD 1.68), **ignoring adverse selection**—that a declined Round-1 offer is overwhelmingly high risk ($V_R = r_h$).
+- **Economic role:** The primary industry benchmark ("heterogeneity-aware matching"). It reproduces **both** main failures identified in the paper:
+  1. *Efficiency loss:* Under-priced Round-2 bonuses yield only **51.3%** Round-2 recovery and **86.84%** overall completion.
+  2. *Novice welfare reversal:* Reallocating easy orders away from novices pushes novice surplus down to **USD 2.252/driver** (**−25.4%** below the USD 3.020 pre-disclosure baseline), even though disclosure helped novices in the fixed-dispatch pilot (`0b`).
+
+#### `1C. Lyft Exo. (Retrained Hom.)` (`1c_lyft_exogenous_retrained_hom`)
+- **Information regime & training data:** Disclosure is on, and the logistic acceptance model is retrained on post-disclosure Round-1 logs, but **pools across driver tiers** (drops `is_expert` features, e.g., for algorithmic simplicity or demographic/tenure fairness).
+- **Dispatch & Round-2 pricing:** Because predicted acceptance does not vary by driver tier, Round-1 matching stays nearly symmetric ($q_H = 0.396$, $q_L = 0.393$), avoiding the novice welfare reversal (novice surplus USD 3.223 > USD 3.020). However, it still ignores Bayesian adverse selection in Round 2.
+- **Economic role:** Shows that **blindness to driver heterogeneity alone does not fix exogenous-acceptance dispatch**: while it protects novices from sorting, it still suffers the same Round-2 completion collapse (**86.21%** completion, **54.8%** Round-2 recovery, USD 8.642/order welfare).
+
+---
+
+### Group 2: Endogenous Rational-Screening Policies (`2A`, `2B`, `2C`)
+
+These three policies estimate the structural screening primitives $(b, c_\ell, c_h, p, \alpha_H, \alpha_L, \varepsilon, \sigma)$ via joint Round-1/Round-2 Maximum Likelihood (`EndogenousScreeningModel.fit_mle`) and apply **Bayes' rule** in Round 2 to account for adverse selection on declined offers.
+
+#### `2A. Endogenous (Profit Opt.)` (`2a_endogenous_rational_profit`)
+- **Dispatch & Round-2 pricing:** Uses structural MLE beliefs and Bayesian Round-2 bonus pricing to maximize **expected platform profit** (ignoring driver exception costs and rider wait/abandonment disutility except through platform revenue and failure penalty $K$).
+- **Economic role:** Measures how much of the gain comes purely from **correcting the belief model** (exogenous vs. Bayesian structural) while keeping the platform's commercial profit objective unchanged.
+- **Headline result:** Achieves the **highest post-disclosure platform profit (USD 1.564/order)** and jumps completion from 86.84% (`1B`) to **94.22%** (88.5% Round-2 recovery). However, because profit maximization still strongly sorts easy orders to experts ($q_H = 0.612$, $q_L = 0.176$), novice surplus remains depressed at **USD 2.392/driver** (still below the USD 3.020 baseline).
+
+#### `2B. Endogenous (Welfare Opt.)` (`2b_endogenous_rational_welfare`)
+- **Dispatch & Round-2 pricing:** Uses the same structural MLE and Bayesian Round-2 updating, but maximizes **expected total social welfare** (internalizing driver exception costs, rider wait disutility $w$, and abandonment losses, with a small 0.05 transfer weight on Round-2 bonuses).
+- **Economic role:** Serves as the **unconstrained utilitarian efficiency frontier** under disclosure.
+- **Headline result:** Achieves the **highest post-disclosure completion rate (95.48%)**, **highest Round-2 recovery (95.1%)**, and **highest post-disclosure total welfare (USD 9.568/order)**. Yet even a utilitarian social planner sorts easy orders toward experts ($q_H = 0.597$, $q_L = 0.192$) because experts screen review orders more accurately, leaving novice surplus at **USD 2.625/driver**—still below the pre-disclosure baseline (USD 3.020).
+
+#### `2C. Endogenous + Guardrail` (`2c_endogenous_novice_protected`)
+- **Dispatch & Round-2 pricing:** Identical to `2B` (structural MLE + Bayesian Round-2 pricing + social welfare objective), except Round-1 matching is solved as an exact **Mixed-Integer Linear Program (MILP)** with the paper's theoretical novice-protection guardrail (Eq. 13):
+  $$\sum_{r:\,V_{E,r}=G} \;\sum_{d:\,i_d=L} x_{r,d} \;\ge\; \left\lceil N_L \max\{0,\; q_{\text{batch}} - \widehat{x}\} \right\rceil$$
+  where $\widehat{x} = 0.0662$ is estimated directly from the pilot logs (true theoretical cutoff $x^* = 1/15 \approx 0.0667$).
+- **Economic role:** Operationalizes the paper's policy prescription: cap easy-order reallocation at the estimated critical shift $\widehat{x}$ so disclosure remains a **Pareto-improving gain for both worker groups** without sacrificing Bayesian Round-2 efficiency.
+- **Headline result:** Captures **99.4% of unconstrained social welfare** (USD 9.511 vs. USD 9.568/order) and **95.08% completion** (95.0% Round-2 recovery), while lifting novice surplus to **USD 3.355/driver** (**+11.1%** above the USD 3.020 pre-disclosure baseline, with $q_H = 0.430$, $q_L = 0.358$).
+
+---
+
+## 6. Reference Benchmark Results & Figures
 
 Running `python3 run_experiments.py` reproduces the following out-of-sample evaluation across 20,000 trip requests ($\rho = 15\%$ rider abandonment after Round-1 rejection):
 
@@ -254,9 +353,31 @@ Running `python3 run_experiments.py` reproduces the following out-of-sample eval
 **Structural MLE Recovery (`results.json`):**
 - $b$: `5.962` (true `6.000`), $c_h$: `7.929` (true `8.000`), $c_\ell$: `1.713` (true `2.000`), $p$: `0.554` (true `0.500`), $\alpha_H$: `0.903` (true `0.950`), $\alpha_L$: `0.470` (true `0.500`), $\varepsilon$: `0.039` (true `0.040`), $\sigma$: `0.244` (true `0.250`), critical novice shift $\widehat{x}$: **`0.0662`** (true **`0.0667`**).
 
+### How to Read the Generated Figures
+
+Running `run_experiments.py` (or `plot_results.py`) exports three figures to `figures/`:
+
+1. **Main 2×2 Benchmark Comparison (`figures/1_main_comparison.png`)**
+   - Compares all 8 policies on **Completion Rate**, **Total Welfare**, **Platform Profit**, and **Driver Surplus (Expert vs. Novice)**.
+   - In the bottom-right panel, the **vertical dashed red line** marks the Pre-Disclosure Novice Surplus (**USD 3.02**). Any light-blue novice bar falling to the left of that line (`1B`, `2A`, `2B`) exhibits a **novice welfare reversal**; `2C. Endogenous + Guardrail` stays strictly to the right (**USD 3.36**) while preserving ~95% completion.
+
+   ![Main Benchmark Comparison](figures/1_main_comparison.png)
+
+2. **Who Gets the Easy Orders? (`figures/2_easy_order_allocation.png`)**
+   - Shows the fraction of Round-1 offers that are easy ($V_E = G$) routed to experts ($q_H$, dark blue) versus novices ($q_L$, green).
+   - The **vertical dashed gray line** marks the population easy-order share ($q = 0.40$). Unconstrained heterogeneity-aware policies (`1B`, `2A`, `2B`) push $q_H \approx 0.60$ and $q_L \approx 0.17\text{--}0.19$, whereas `2C. Endogenous + Guardrail` bounds the gap to $q_H = 0.430$ vs. $q_L = 0.358$.
+
+   ![Easy Order Allocation](figures/2_easy_order_allocation.png)
+
+3. **Rider Abandonment Sensitivity (`figures/3_abandonment_sensitivity.png`)**
+   - Sweeps the rider abandonment probability after a Round-1 decline across $\rho \in \{0\%, 8\%, 15\%, 25\%, 35\%\}$ for `1B`, `2B`, and `2C`.
+   - Across the entire range, the endogenous policies (`2B`, `2C`) outperform `1B` by **7–10.6 percentage points** in completion rate (e.g., at $\rho = 0\%$, `2B` reaches 98.73% and `2C` 98.70% vs. 88.15% for `1B`), and `2C` keeps novice surplus above the dashed pre-disclosure baseline at every abandonment rate.
+
+   ![Rider Abandonment Sensitivity](figures/3_abandonment_sensitivity.png)
+
 ---
 
-## 6. Customizing Experiments & Adapting to Real Platform Data
+## 7. Customizing Experiments & Adapting to Real Platform Data
 
 ### Running Custom Parameter Sweeps
 To sweep over spatial routing friction (`spatial_cost_scale`, analogous to $\kappa$ in Figure 1A of the paper) or novice local knowledge (`alpha_novice`, analogous to $\alpha_L$ in Figure 1B):
