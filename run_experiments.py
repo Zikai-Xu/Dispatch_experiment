@@ -471,6 +471,17 @@ def main() -> None:
     out_path.write_text(json.dumps(out_payload, indent=2), encoding="utf-8")
     print(f"\nSaved full experimental results to {out_path}")
 
+    try:
+        from plot_results import generate_plots
+
+        print("\n6. Generating summary graphs in ./figures/...")
+        generate_plots(results_path=out_path)
+    except ImportError:
+        print(
+            "\nNote: Install matplotlib (`py -m pip install matplotlib`) "
+            "and run `py plot_results.py` to generate summary graphs."
+        )
+
 
 if __name__ == "__main__":
     main()
