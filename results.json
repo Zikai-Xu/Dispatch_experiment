@@ -1,0 +1,311 @@
+{
+  "structural_estimation": {
+    "true": {
+      "b": 6.0,
+      "c_l": 2.0,
+      "c_h": 8.0,
+      "p": 0.5,
+      "alpha_H": 0.95,
+      "alpha_L": 0.5,
+      "eps": 0.04,
+      "sigma": 0.25,
+      "x_hat": 0.06666666666666667
+    },
+    "estimated": {
+      "b": 5.961784140601624,
+      "c_l": 1.712891760404728,
+      "c_h": 7.928658855761082,
+      "p": 0.554076124105607,
+      "alpha_H": 0.9032063586672651,
+      "alpha_L": 0.47006775620704394,
+      "eps": 0.03931830865057786,
+      "sigma": 0.2440407495594419,
+      "x_hat": 0.06617707669747878
+    }
+  },
+  "main_results": {
+    "0_nondisclosure_baseline": {
+      "completion_rate": 0.9812,
+      "completion_rate_se": 0.0011160695419394303,
+      "r1_completion_rate": 0.9174499999999999,
+      "r2_recovery_rate": 0.9261063325563326,
+      "total_welfare_per_order": 10.281909630303685,
+      "total_welfare_se": 0.04823243810678383,
+      "platform_profit_per_order": 2.434209630303686,
+      "platform_profit_se": 0.02486331279333862,
+      "rider_cs_per_order": 4.810375,
+      "driver_surplus_mean": 3.0373249999999996,
+      "expert_surplus": 3.0546,
+      "expert_surplus_se": 0.04510289594299783,
+      "novice_surplus": 3.0200500000000003,
+      "novice_surplus_se": 0.047658221821784634,
+      "expert_completions_per_driver": 0.9611,
+      "novice_completions_per_driver": 1.0012999999999999,
+      "easy_share_experts_qH": 0.38980000000000004,
+      "easy_share_novices_qL": 0.3987,
+      "avg_bonus_on_reoffer": 1.7055236728837877,
+      "avg_routing_cost_completed": 1.2581470531096062
+    },
+    "0b_disclosure_fixed_dispatch": {
+      "completion_rate": 0.9504499999999999,
+      "completion_rate_se": 0.0014904824977678545,
+      "r1_completion_rate": 0.74395,
+      "r2_recovery_rate": 0.9502748437836674,
+      "total_welfare_per_order": 9.470303060452144,
+      "total_welfare_se": 0.04874665849186319,
+      "platform_profit_per_order": 1.3481830604521452,
+      "platform_profit_se": 0.025363425540703022,
+      "rider_cs_per_order": 4.4425,
+      "driver_surplus_mean": 3.67962,
+      "expert_surplus": 3.83983,
+      "expert_surplus_se": 0.038733347216231465,
+      "novice_surplus": 3.5194099999999997,
+      "novice_surplus_se": 0.04584834288052055,
+      "expert_completions_per_driver": 0.8826,
+      "novice_completions_per_driver": 1.0183,
+      "easy_share_experts_qH": 0.38980000000000004,
+      "easy_share_novices_qL": 0.3987,
+      "avg_bonus_on_reoffer": 3.2707968678028556,
+      "avg_routing_cost_completed": 1.44762220291007
+    },
+    "1a_lyft_exogenous_static": {
+      "completion_rate": 0.7656000000000001,
+      "completion_rate_se": 0.0029086423638532127,
+      "r1_completion_rate": 0.74405,
+      "r2_recovery_rate": 0.09800738942000552,
+      "total_welfare_per_order": 7.439139469256309,
+      "total_welfare_se": 0.06661800906458108,
+      "platform_profit_per_order": 0.26886446925630925,
+      "platform_profit_se": 0.03447968041148764,
+      "rider_cs_per_order": 3.7956749999999997,
+      "driver_surplus_mean": 3.3746,
+      "expert_surplus": 3.5376000000000003,
+      "expert_surplus_se": 0.03638213572069675,
+      "novice_surplus": 3.2116,
+      "novice_surplus_se": 0.04315850081252556,
+      "expert_completions_per_driver": 0.7041,
+      "novice_completions_per_driver": 0.8271000000000001,
+      "easy_share_experts_qH": 0.3901,
+      "easy_share_novices_qL": 0.39840000000000003,
+      "avg_bonus_on_reoffer": 0.0,
+      "avg_routing_cost_completed": 1.1994996501760415
+    },
+    "1b_lyft_exogenous_retrained_het": {
+      "completion_rate": 0.86835,
+      "completion_rate_se": 0.0023664858991809022,
+      "r1_completion_rate": 0.76505,
+      "r2_recovery_rate": 0.5133565462315461,
+      "total_welfare_per_order": 8.686570899730087,
+      "total_welfare_se": 0.05761086811730905,
+      "platform_profit_per_order": 1.1332208997300879,
+      "platform_profit_se": 0.028808875888085637,
+      "rider_cs_per_order": 4.1868,
+      "driver_surplus_mean": 3.36655,
+      "expert_surplus": 4.4813600000000005,
+      "expert_surplus_se": 0.03502939076310732,
+      "novice_surplus": 2.25174,
+      "novice_surplus_se": 0.04591232544814205,
+      "expert_completions_per_driver": 0.9267000000000001,
+      "novice_completions_per_driver": 0.81,
+      "easy_share_experts_qH": 0.616,
+      "easy_share_novices_qL": 0.1725,
+      "avg_bonus_on_reoffer": 1.6761702127659577,
+      "avg_routing_cost_completed": 1.2457596106934226
+    },
+    "1c_lyft_exogenous_retrained_hom": {
+      "completion_rate": 0.8621499999999999,
+      "completion_rate_se": 0.0024868904777848567,
+      "r1_completion_rate": 0.743,
+      "r2_recovery_rate": 0.5482989918578154,
+      "total_welfare_per_order": 8.64194943672277,
+      "total_welfare_se": 0.05790032442649986,
+      "platform_profit_per_order": 1.1089444367227708,
+      "platform_profit_se": 0.02982778817845194,
+      "rider_cs_per_order": 4.132025,
+      "driver_surplus_mean": 3.40098,
+      "expert_surplus": 3.5788800000000003,
+      "expert_surplus_se": 0.038217921322599956,
+      "novice_surplus": 3.22308,
+      "novice_surplus_se": 0.04410471947263148,
+      "expert_completions_per_driver": 0.7937,
+      "novice_completions_per_driver": 0.9305999999999999,
+      "easy_share_experts_qH": 0.39569999999999994,
+      "easy_share_novices_qL": 0.39280000000000004,
+      "avg_bonus_on_reoffer": 1.707505720823799,
+      "avg_routing_cost_completed": 1.177272696667878
+    },
+    "2a_endogenous_rational_profit": {
+      "completion_rate": 0.9421999999999999,
+      "completion_rate_se": 0.0016473455906366391,
+      "r1_completion_rate": 0.7643499999999999,
+      "r2_recovery_rate": 0.8847266761016761,
+      "total_welfare_per_order": 9.469448854514338,
+      "total_welfare_se": 0.04903813083482329,
+      "platform_profit_per_order": 1.5643488545143374,
+      "platform_profit_se": 0.02464355648350013,
+      "rider_cs_per_order": 4.444224999999999,
+      "driver_surplus_mean": 3.460875,
+      "expert_surplus": 4.529559999999999,
+      "expert_surplus_se": 0.035377792316343824,
+      "novice_surplus": 2.3921900000000003,
+      "novice_surplus_se": 0.047883460185314905,
+      "expert_completions_per_driver": 0.9524,
+      "novice_completions_per_driver": 0.932,
+      "easy_share_experts_qH": 0.6122,
+      "easy_share_novices_qL": 0.1763,
+      "avg_bonus_on_reoffer": 2.4090750436300175,
+      "avg_routing_cost_completed": 1.3827084002195928
+    },
+    "2b_endogenous_rational_welfare": {
+      "completion_rate": 0.9548,
+      "completion_rate_se": 0.0014450246338331978,
+      "r1_completion_rate": 0.76355,
+      "r2_recovery_rate": 0.9514453352203353,
+      "total_welfare_per_order": 9.567749836350307,
+      "total_welfare_se": 0.04768806079427261,
+      "platform_profit_per_order": 1.4588498363503073,
+      "platform_profit_se": 0.02487193912275332,
+      "rider_cs_per_order": 4.487125,
+      "driver_surplus_mean": 3.621775,
+      "expert_surplus": 4.61897,
+      "expert_surplus_se": 0.035484230856522136,
+      "novice_surplus": 2.62458,
+      "novice_surplus_se": 0.04735596501016622,
+      "expert_completions_per_driver": 0.9599000000000001,
+      "novice_completions_per_driver": 0.9497000000000001,
+      "easy_share_experts_qH": 0.5969,
+      "easy_share_novices_qL": 0.19160000000000002,
+      "avg_bonus_on_reoffer": 3.2463414634146344,
+      "avg_routing_cost_completed": 1.4376371777655028
+    },
+    "2c_endogenous_novice_protected": {
+      "completion_rate": 0.9508499999999999,
+      "completion_rate_se": 0.001523383206151876,
+      "r1_completion_rate": 0.7471500000000001,
+      "r2_recovery_rate": 0.9498046037296037,
+      "total_welfare_per_order": 9.510671901708474,
+      "total_welfare_se": 0.048338585767857746,
+      "platform_profit_per_order": 1.3929019017084752,
+      "platform_profit_se": 0.02508286700879975,
+      "rider_cs_per_order": 4.4487000000000005,
+      "driver_surplus_mean": 3.6690699999999996,
+      "expert_surplus": 3.98326,
+      "expert_surplus_se": 0.034495887832533156,
+      "novice_surplus": 3.35488,
+      "novice_surplus_se": 0.042823162162961184,
+      "expert_completions_per_driver": 0.8973,
+      "novice_completions_per_driver": 1.0044,
+      "easy_share_experts_qH": 0.4302,
+      "easy_share_novices_qL": 0.3583,
+      "avg_bonus_on_reoffer": 3.265453697224166,
+      "avg_routing_cost_completed": 1.4154104715898075
+    }
+  },
+  "abandonment_sensitivity": [
+    {
+      "abandon_prob": 0.0,
+      "exo_het": {
+        "completion_rate": 0.8815000000000002,
+        "total_welfare": 8.9025595893817,
+        "novice_surplus": 2.403666666666667,
+        "platform_profit": 1.2766929227150319
+      },
+      "endo_welfare": {
+        "completion_rate": 0.9873333333333333,
+        "total_welfare": 9.967928222502335,
+        "novice_surplus": 2.9452,
+        "platform_profit": 1.6604282225023363
+      },
+      "endo_protected": {
+        "completion_rate": 0.9869999999999999,
+        "total_welfare": 9.957401411956592,
+        "novice_surplus": 3.4699,
+        "platform_profit": 1.628651411956593
+      }
+    },
+    {
+      "abandon_prob": 0.08,
+      "exo_het": {
+        "completion_rate": 0.8731666666666664,
+        "total_welfare": 8.793510245036256,
+        "novice_surplus": 2.357466666666667,
+        "platform_profit": 1.199776911702922
+      },
+      "endo_welfare": {
+        "completion_rate": 0.97,
+        "total_welfare": 9.772996357936417,
+        "novice_surplus": 2.780666666666667,
+        "platform_profit": 1.5591963579364172
+      },
+      "endo_protected": {
+        "completion_rate": 0.968,
+        "total_welfare": 9.744957300937724,
+        "novice_surplus": 3.4324,
+        "platform_profit": 1.5148239676043902
+      }
+    },
+    {
+      "abandon_prob": 0.15,
+      "exo_het": {
+        "completion_rate": 0.8648333333333335,
+        "total_welfare": 8.685171218079276,
+        "novice_surplus": 2.3331333333333335,
+        "platform_profit": 1.1277045514126083
+      },
+      "endo_welfare": {
+        "completion_rate": 0.9518333333333334,
+        "total_welfare": 9.552275005049772,
+        "novice_surplus": 2.6824333333333334,
+        "platform_profit": 1.4471250050497708
+      },
+      "endo_protected": {
+        "completion_rate": 0.95,
+        "total_welfare": 9.533335955602995,
+        "novice_surplus": 3.3983333333333325,
+        "platform_profit": 1.4064526222696625
+      }
+    },
+    {
+      "abandon_prob": 0.25,
+      "exo_het": {
+        "completion_rate": 0.8518333333333333,
+        "total_welfare": 8.510199661040664,
+        "novice_surplus": 2.255433333333333,
+        "platform_profit": 1.0119163277073286
+      },
+      "endo_welfare": {
+        "completion_rate": 0.9293333333333332,
+        "total_welfare": 9.28296627626494,
+        "novice_surplus": 2.5624000000000002,
+        "platform_profit": 1.2951829429316069
+      },
+      "endo_protected": {
+        "completion_rate": 0.9265,
+        "total_welfare": 9.271146425139184,
+        "novice_surplus": 3.3915333333333333,
+        "platform_profit": 1.2598964251391838
+      }
+    },
+    {
+      "abandon_prob": 0.35,
+      "exo_het": {
+        "completion_rate": 0.839,
+        "total_welfare": 8.330385104552878,
+        "novice_surplus": 2.182833333333333,
+        "platform_profit": 0.9057851045528775
+      },
+      "endo_welfare": {
+        "completion_rate": 0.9066666666666666,
+        "total_welfare": 9.023585922097036,
+        "novice_surplus": 2.4119666666666664,
+        "platform_profit": 1.1723525887637034
+      },
+      "endo_protected": {
+        "completion_rate": 0.9006666666666668,
+        "total_welfare": 8.978211127895298,
+        "novice_surplus": 3.3427,
+        "platform_profit": 1.1172777945619659
+      }
+    }
+  ]
+}
